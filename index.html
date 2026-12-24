@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Data Arcade</title>
+<meta name="claude:search" content="An offline arcade of seven learning games for data skills: chain pandas steps, fix SQL joins, predict Power BI DAX results, tune gradient descent on a golf course, paint machine-learning decision boundaries, triage dirty data against the clock and eyeball statistics from charts. Players earn up to three stars per level across illustrated arcade cabinets. A puzzle game and skills trainer in the style of a retro arcade hall.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Data Arcade">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2546d8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131b);--ink:light-dark(#141827,#eef0f7);--mut:light-dark(#575e72,#a5abbd);--card:light-dark(#f1f3f9,#1a1e2a);--line:light-dark(#d8dde9,#2e3445);--cob:#2546d8;--tom:#ff5a36;--sun:#ffc83d;--gold:light-dark(#a86a00,#ffc83d);--good:light-dark(#0b7a4b,#53d79c);--bad:light-dark(#c4351c,#ff8d73);--ca:light-dark(#e2461f,#ff7b59);--cb:light-dark(#2546d8,#8aa2ff);--sky:light-dark(#e3f1ff,#15233b);--turf:light-dark(#3fae5a,#2f8a47);--f:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;--m:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--f);overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+header{background:var(--cob);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) max(4vw,16px,env(safe-area-inset-right,0px)) 14px max(4vw,16px,env(safe-area-inset-left,0px))}
+.hero{max-width:1240px;margin:auto;display:flex;gap:24px;align-items:end;justify-content:space-between;flex-wrap:wrap;padding-block:18px 10px}
+h1{font-size:clamp(40px,6vw,56px);line-height:1.05;margin:0 0 8px}
+.hero p{margin:0;max-width:54ch}
+.me{display:grid;justify-items:end;line-height:1.2}
+.me b{font-size:46px;color:var(--sun)}
+.rk{background:#fff;color:var(--cob);border-radius:99px;padding:3px 12px;font-weight:700;margin-top:6px}
+.mini{max-width:1240px;margin:auto;display:flex;gap:12px;align-items:center}
+.mini span{font-weight:700;flex:1}
+.mini .tot{flex:none;color:var(--sun)}
+header button{background:rgba(255,255,255,.16);color:#fff}
+main{max-width:1240px;margin:auto;padding:22px max(4vw,16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;border:0;border-radius:12px;min-height:44px;padding:8px 16px;background:var(--card);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pri{background:var(--cob);color:#fff;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.gold{color:var(--gold);font-weight:700;letter-spacing:1px}
+.small{font-size:15px;color:var(--mut)}
+.msg{font-weight:600;margin:8px 0 0}
+.ok{color:var(--good)}.no{color:var(--bad)}
+.cabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:24px 18px}
+.cab{background:none;padding:0;text-align:left;display:grid;gap:2px;align-content:start}
+.cab svg{width:100%;height:auto;display:block;transition:transform .2s}
+.cab:hover svg{transform:translateY(-4px)}
+.cab b{font-size:19px;line-height:1.2;margin-top:6px}
+.cab small{color:var(--mut);font-size:15px}
+.foot{color:var(--mut);font-size:15px;margin-top:30px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.bar h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0;flex:1}
+.brief{max-width:70ch;margin:4px 0 18px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px}
+.lv{display:grid;gap:2px;text-align:left;padding:14px 16px;min-height:100px;align-content:start}
+.lv small{color:var(--mut)}
+.lv b{font-size:18px;line-height:1.25}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start;margin-bottom:16px}
+.panel{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.two>.panel,.two>div>.panel:last-child{margin-bottom:0}
+.panel h3{margin:0 0 8px;font-size:15px;color:var(--mut)}
+.panel h3:not(:first-child){margin-top:14px}
+.panel p{margin:0 0 8px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;font:15px/1.35 var(--m)}
+th,td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mut);font-weight:700}
+td.n{text-align:right}
+td.nul{color:var(--mut);font-style:italic}
+tr.hl td{background:color-mix(in srgb,var(--sun) 32%,transparent)}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.blk,.card{font:14px/1.35 var(--m);text-align:left;background:var(--bg);border:2px solid var(--line);padding:8px 12px}
+.card{border-color:var(--cob)}
+.pipe{font:14px/1.4 var(--m);display:grid;gap:6px}
+.step{display:flex;gap:4px;align-items:center;background:var(--bg);border:2px solid var(--cob);border-radius:10px;padding:2px 2px 2px 12px}
+.step code{flex:1;overflow-wrap:anywhere}
+.step button{min-width:44px;padding:0;background:none}
+pre{margin:0;overflow-x:auto;font:15px/1.7 var(--m);white-space:pre}
+.slot{font:inherit;min-height:40px;padding:2px 10px;margin:2px 0;background:var(--cob);color:#fff;border-radius:8px}
+.jsvg{width:100%;height:auto;display:block}
+.jsvg text{font:14px var(--m);fill:var(--ink)}
+.jsvg .tn{font-weight:700;fill:var(--mut)}
+.jsvg .th{fill:var(--mut);font-weight:700}
+.jsvg rect{fill:var(--bg);stroke:var(--line)}
+.jsvg rect.miss{stroke:var(--tom);stroke-width:2;stroke-dasharray:5 4}
+.jsvg path{fill:none;stroke:var(--tom);stroke-width:2.5}
+.rep{background:var(--bg);border-radius:12px;padding:12px;border:1px solid var(--line)}
+.slc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.slc span{border:2px solid var(--cob);border-radius:8px;padding:3px 10px;font-size:15px}
+.mx tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.mx tr.ask td{background:color-mix(in srgb,var(--sun) 38%,transparent)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{font:600 20px var(--m);min-height:56px}
+.opt.no,.card.no{background:color-mix(in srgb,var(--bad) 20%,var(--card));text-decoration:line-through}
+.opt.ok,.card.ok{background:var(--good);color:#fff;border-color:var(--good)}
+svg.cv{width:100%;height:auto;display:block;border-radius:12px}
+.sky{fill:var(--sky)}.turf{fill:var(--turf)}
+.ball{fill:#fff;stroke:#1d2333;stroke-width:2}
+.trail{fill:var(--ink);opacity:.25}
+.lbl{font:15px var(--f);fill:var(--mut)}
+.ax{stroke:var(--mut);stroke-width:1.5}
+.lp{stroke:var(--cob);stroke-width:2.5;fill:none}
+.dot{fill:var(--cob);opacity:.78}
+.hb{fill:var(--cob);opacity:.8}
+.gm{stroke:var(--cob);stroke-width:3}
+.tm{stroke:var(--tom);stroke-width:3}
+.fit{stroke:var(--tom);stroke-width:2.5;stroke-dasharray:8 6}
+.sl{display:grid;gap:2px;margin-bottom:10px}
+input[type=range]{width:100%;height:44px;accent-color:var(--cob);margin:0}
+#cv{width:100%;max-width:640px;aspect-ratio:1;display:block;border-radius:12px;touch-action:none}
+.ca{color:var(--ca)}.cb{color:var(--cb)}
+button[aria-pressed=true]{background:var(--cob);color:#fff}
+.timer{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:10px 0}
+.timer i{display:block;height:100%;width:100%;background:var(--tom);animation:drain linear forwards}
+@keyframes drain{from{width:100%}to{width:0}}
+.cur td{font-size:18px;font-weight:700;background:color-mix(in srgb,var(--cob) 16%,transparent)}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.cats button{min-height:64px;font-weight:700;font-size:18px}
+.res{border:3px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--bg)}
+.res.win{border-color:var(--good)}
+.res p{max-width:72ch}
+.big{font-size:40px;line-height:1;color:var(--gold);margin-bottom:8px}
+code{font-family:var(--m);overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top"><div class="hero"><div><h1>Data Arcade</h1></div></div></header>
+<main id="app"><p>Loading the arcade…</p></main>
+<script>
+{
+/*LOGIC-START*/
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hashStr=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+const r2=x=>Math.round(x*100)/100;
+const cmp=(a,b)=>a<b?-1:a>b?1:0;
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const cell=v=>v==null?'∅':typeof v==='number'?String(r2(v)):String(v);
+const sameT=(a,b,anyOrder)=>{if(a.c.join('|')!==b.c.join('|')||a.r.length!==b.r.length)return false;const s=t=>t.r.map(r=>r.map(cell).join('|'));const x=s(a),y=s(b);if(anyOrder){x.sort();y.sort()}return x.join('\n')===y.join('\n')};
+const diffMsg=(a,b)=>a.c.join()!==b.c.join()?`Different columns. Yours: ${a.c.join(', ')}.`:a.r.length!==b.r.length?`You have ${a.r.length} row${a.r.length===1?'':'s'}; the target has ${b.r.length}.`:'Right shape, but some values or the row order differ.';
+
+/* ---------- Pipeline Factory: a tiny pandas ---------- */
+const T=(c,r)=>({c,r});
+const ix=(t,c)=>{const i=t.c.indexOf(c);if(i<0)throw new Error(`KeyError: '${c}'. That column doesn't exist at this step.`);return i};
+const AGG={sum:v=>r2(sum(v.filter(x=>x!=null))),mean:v=>{v=v.filter(x=>x!=null);return v.length?r2(sum(v)/v.length):null},count:v=>v.filter(x=>x!=null).length};
+const lit=v=>typeof v==='string'?`'${v}'`:v;
+const dedup=(t,s)=>{const seen=new Set(),is=s?[ix(t,s)]:t.c.map((_,i)=>i);return T(t.c,t.r.filter(r=>{const k=JSON.stringify(is.map(i=>r[i]));return!seen.has(k)&&seen.add(k)}))};
+const OP={
+ q:(c,o,v)=>({code:`.query("${c} ${o} ${lit(v)}")`,f:t=>{const i=ix(t,c);return T(t.c,t.r.filter(r=>{const x=r[i];if(x==null)return o==='!=';return o==='>'?x>v:o==='>='?x>=v:o==='<'?x<v:o==='=='?x===v:x!==v}))}}),
+ as:(n,a,b)=>({code:`.assign(${n}=lambda d: d.${a} * d.${b})`,f:t=>{const i=ix(t,a),j=ix(t,b);return T([...t.c,n],t.r.map(r=>[...r,r[i]==null||r[j]==null?null:r2(r[i]*r[j])]))}}),
+ gb:(by,c,a)=>({code:`.groupby("${by}", as_index=False)["${c}"].${a}()`,f:t=>{const b=ix(t,by),i=ix(t,c),m=new Map();t.r.forEach(r=>{if(r[b]==null)return;m.has(r[b])||m.set(r[b],[]);m.get(r[b]).push(r[i])});return T([by,c],[...m.keys()].sort(cmp).map(k=>[k,AGG[a](m.get(k))]))}}),
+ sv:(c,asc)=>({code:`.sort_values("${c}"${asc?'':', ascending=False'})`,f:t=>{const i=ix(t,c);return T(t.c,t.r.map((r,k)=>[r,k]).sort((x,y)=>(x[0][i]==null)-(y[0][i]==null)||(asc?1:-1)*cmp(x[0][i],y[0][i])||x[1]-y[1]).map(x=>x[0]))}}),
+ hd:n=>({code:`.head(${n})`,f:t=>T(t.c,t.r.slice(0,n))}),
+ dd:s=>({code:s?`.drop_duplicates("${s}")`:'.drop_duplicates()',f:t=>dedup(t,s)}),
+ dn:s=>({code:s?`.dropna(subset=["${s}"])`:'.dropna()',f:t=>{const i=s?ix(t,s):-1;return T(t.c,t.r.filter(r=>s?r[i]!=null:r.every(x=>x!=null)))}}),
+ fn:(c,v)=>({code:`.fillna({"${c}": ${v}})`,f:t=>{const i=ix(t,c);return T(t.c,t.r.map(r=>r.map((x,k)=>k===i&&x==null?v:x)))}}),
+ mg:(k,on,how,dd)=>({code:`.merge(${k}${dd?`.drop_duplicates("${on}")`:''}, on="${on}"${how==='left'?', how="left"':''})`,f:(t,tb)=>{let R=tb[k];if(dd)R=dedup(R,on);const i=ix(t,on),j=ix(R,on),rest=R.c.map((_,x)=>x).filter(x=>x!==j),out=[];t.r.forEach(r=>{const m=R.r.filter(q=>q[j]===r[i]);if(m.length)m.forEach(q=>out.push([...r,...rest.map(x=>q[x])]));else if(how==='left')out.push([...r,...rest.map(()=>null)])});return T([...t.c,...rest.map(x=>R.c[x])],out)}}),
+ sel:cs=>({code:`[[${cs.map(c=>`"${c}"`).join(', ')}]]`,f:t=>{const is=cs.map(c=>ix(t,c));return T(cs,t.r.map(r=>is.map(i=>r[i])))}}),
+ pv:(i,c,v)=>({code:`.pivot_table(index="${i}", columns="${c}", values="${v}", aggfunc="sum").reset_index()`,f:t=>{const a=ix(t,i),b=ix(t,c),d=ix(t,v),ks=[...new Set(t.r.map(r=>r[a]))].sort(cmp),cs=[...new Set(t.r.map(r=>r[b]))].sort(cmp);return T([i,...cs],ks.map(k=>[k,...cs.map(x=>{const m=t.r.filter(r=>r[a]===k&&r[b]===x&&r[d]!=null);return m.length?r2(sum(m.map(r=>r[d]))):null})]))}}),
+};
+const pfRun=(L,ids)=>ids.reduce((t,i)=>L.ops[i].f(t,L.tb),L.tb.df);
+const ORD=T(['order_id','region','sku','qty','price'],[[1001,'East','KC-103',3,25],[1002,'West','BT-203',1,80],[1003,'East','LT-510',5,12],[1004,'South','KC-103',2,25],[1005,'West','LT-510',4,12],[1006,'East','BT-203',4,80],[1007,'South','WT-449',6,9.5]]);
+const ORD2=T(ORD.c,[ORD.r[0],ORD.r[1],ORD.r[1],ORD.r[2],ORD.r[3],[1005,'West','LT-510',null,12],ORD.r[5],ORD.r[6]]);
+const ORD3=T(['order_id','region','sku','qty'],ORD.r.map(r=>r.slice(0,4)));
+const PROD=T(['sku','name'],[['KC-103','Kettle'],['BT-203','Bath towel'],['LT-510','Lantern']]);
+const PRICE=T(['sku','price'],[['KC-103',25],['BT-203',80],['LT-510',12],['WT-449',9.5],['KC-103',25]]);
+const REV=OP.as('revenue','qty','price');
+const PF=[
+ {t:'Big orders',brief:'The warehouse wants every order of 4 or more units.',tb:{df:ORD},ops:[OP.q('qty','>',4),OP.q('qty','>=',4),OP.q('price','>=',4),OP.hd(4)],sol:[1],par:1,tip:'<code>.query()</code> keeps the rows where the condition is true. <code>&gt;=</code> includes the edge value; <code>&gt;</code> drops it.'},
+ {t:'Top three',brief:'Find the three orders that brought in the most money (revenue = qty × price), biggest first.',tb:{df:ORD},ops:[OP.sv('revenue',false),REV,OP.hd(3),OP.sv('revenue',true),OP.sv('qty',false)],sol:[1,0,2],par:3,tip:'A method chain runs top to bottom. You can’t sort by a column before <code>.assign()</code> creates it; that’s the KeyError.'},
+ {t:'Region totals',brief:'Total revenue per region, biggest region first.',tb:{df:ORD},ops:[OP.gb('region','revenue','mean'),REV,OP.sv('revenue',false),OP.gb('region','revenue','sum'),OP.gb('sku','revenue','sum')],sol:[1,3,2],par:3,tip:'<code>groupby(...).sum()</code> collapses rows to one per group, and pandas sorts the groups by key unless you sort again.'},
+ {t:'Clean before you count',brief:'This export loaded one row twice and left one qty blank (blank means nothing shipped). Find the average qty per region.',tb:{df:ORD2},ops:[OP.dn('qty'),OP.gb('region','qty','sum'),OP.fn('qty',0),OP.dd(),OP.gb('region','qty','mean')],sol:[3,2,4],par:3,tip:'<code>dropna()</code> deletes the row; <code>fillna(0)</code> keeps it as zero. They give different averages, so decide what blank means first.'},
+ {t:'Lost product',brief:'Show every order with its product name. One SKU is missing from the products table, and that order must still appear.',tb:{df:ORD,products:PROD},ops:[OP.mg('products','sku','inner'),OP.sel(['order_id','name']),OP.mg('products','sku','left'),OP.sel(['order_id','sku']),OP.dn()],sol:[2,1],par:2,tip:'<code>how="left"</code> keeps every order even when its product is missing. The default inner merge silently drops it.'},
+ {t:'The double price',brief:'Revenue by region again, but prices now come from a lookup table that lists one SKU twice.',tb:{df:ORD3,prices:PRICE},ops:[OP.mg('prices','sku','inner'),REV,OP.gb('region','revenue','sum'),OP.mg('prices','sku','inner',true),OP.dd()],sol:[3,1,2],par:3,tip:'A duplicate key in a lookup table copies every matching row and inflates totals. Dedupe the lookup before you merge.'},
+ {t:'Pivot it',brief:'Revenue by region with one column per SKU, the way an Excel pivot would show it.',tb:{df:ORD},ops:[OP.gb('region','revenue','sum'),OP.pv('sku','region','revenue'),REV,OP.pv('region','sku','revenue')],sol:[2,3],par:2,tip:'<code>pivot_table</code> turns one column’s values into headers. Empty cells are combinations with no rows (NaN), not zero.'},
+];
+
+/* ---------- Join Lab: SQL joins ---------- */
+const JT=['INNER','LEFT','RIGHT','FULL'];
+const CUS={n:'customers',a:'c',c:['id','name'],r:[[1,'Ana'],[2,'Ben'],[3,'Cleo'],[4,'Dev']]};
+const ORDS={n:'orders',a:'o',c:['id','cust_id','amount','status'],r:[[101,1,40,'shipped'],[102,1,25,'pending'],[103,2,60,'shipped'],[104,3,15,'pending'],[105,9,30,'shipped']]};
+const ORDS4={...ORDS,r:ORDS.r.map((r,i)=>[i+1,...r.slice(1)])};
+const OI={n:'orders',a:'o',c:['id','sku','qty'],r:[[1,'KC-103',3],[2,'BT-203',1],[3,'LT-510',5],[4,'KC-103',2]]};
+const PRC={n:'prices',a:'p',c:['sku','price'],r:[['KC-103',25],['BT-203',80],['LT-510',12],['KC-103',25]]};
+const objs=t=>t.r.map(r=>Object.fromEntries(t.c.map((c,i)=>[t.a+'.'+c,r[i]])));
+function jRun(L,R,s){
+ const lr=objs(L);let rr=objs(R);
+ if(s.distinct){const seen=new Set();rr=rr.filter(r=>{const k=JSON.stringify(r);return!seen.has(k)&&seen.add(k)})}
+ const nl=Object.fromEntries(L.c.map(c=>[L.a+'.'+c,null])),nr=Object.fromEntries(R.c.map(c=>[R.a+'.'+c,null])),out=[],used=new Set(),pairs=[];
+ lr.forEach((l,i)=>{let hit=0;rr.forEach((r,j)=>{const x={...l,...r};if(l[s.lk]!=null&&l[s.lk]===r[s.rk]&&(!s.on||s.on(x))){out.push(x);used.add(j);pairs.push([i,j]);hit=1}});if(!hit&&(s.type==='LEFT'||s.type==='FULL'))out.push({...l,...nr})});
+ if(s.type==='RIGHT'||s.type==='FULL')rr.forEach((r,j)=>{used.has(j)||out.push({...nl,...r})});
+ const rows=out.filter(x=>!s.where||s.where(x));
+ if(s.group){const m=new Map();rows.forEach(x=>{const k=x[s.group];m.has(k)||m.set(k,[]);m.get(k).push(x)});return{c:[s.group,...s.aggs.map(a=>a[0])],r:[...m.keys()].sort(cmp).map(k=>[k,...s.aggs.map(a=>a[1](m.get(k)))]),pairs,rr}}
+ if(s.aggs)return{c:s.aggs.map(a=>a[0]),r:[s.aggs.map(a=>a[1](rows))],pairs,rr};
+ return{c:s.sel,r:rows.map(x=>s.sel.map(k=>x[k])),pairs,rr};
+}
+const shipped=x=>x['o.status']==='shipped';
+const SEL3=['c.name','o.id','o.amount'];
+const JL=[
+ {t:'Who ordered?',brief:'List each order next to the customer who placed it. Customers without orders should not appear.',L:CUS,R:ORDS,slots:[[JT,1]],sql:'SELECT c.name, o.id, o.amount\nFROM customers c\n{0} JOIN orders o\n  ON c.id = o.cust_id',spec:v=>({type:JT[v[0]],lk:'c.id',rk:'o.cust_id',sel:SEL3}),sol:[0],tip:'INNER JOIN keeps only rows that match on both sides.'},
+ {t:'Keep everyone',brief:'Same list, but every customer must appear, even the one who never ordered.',L:CUS,R:ORDS,slots:[[JT,0]],sql:'SELECT c.name, o.id, o.amount\nFROM customers c\n{0} JOIN orders o\n  ON c.id = o.cust_id',spec:v=>({type:JT[v[0]],lk:'c.id',rk:'o.cust_id',sel:SEL3}),sol:[1],tip:'LEFT JOIN keeps every row of the left table and fills NULL where nothing matched.'},
+ {t:'Orphan order',brief:'Every order must appear, including one whose customer isn’t in the customers table.',L:CUS,R:ORDS,slots:[[JT,1]],sql:'SELECT c.name, o.id, o.amount\nFROM customers c\n{0} JOIN orders o\n  ON c.id = o.cust_id',spec:v=>({type:JT[v[0]],lk:'c.id',rk:'o.cust_id',sel:SEL3}),sol:[2],tip:'RIGHT JOIN keeps every row of the right table. An order pointing at customer 9, who doesn’t exist, is a data problem worth flagging.'},
+ {t:'Wrong key',brief:'This query runs and returns 4 believable rows, but they’re wrong. Here the order ids happen to look like customer ids.',L:CUS,R:ORDS4,slots:[[['c.id = o.id','c.id = o.cust_id','c.name = o.status'],0]],sql:'SELECT c.name, o.id, o.amount\nFROM customers c\nJOIN orders o\n  ON {0}',spec:v=>({type:'INNER',lk:['c.id','c.id','c.name'][v[0]],rk:['o.id','o.cust_id','o.status'][v[0]],sel:SEL3}),sol:[1],tip:'A wrong join key fails silently: no error, plausible rows. Check what each column means, not just that the values look alike.'},
+ {t:'Never ordered',brief:'Find customers who have never placed an order.',L:CUS,R:ORDS,slots:[[JT,0],[['','WHERE o.id IS NULL','WHERE o.id IS NOT NULL','WHERE c.id IS NULL'],0]],sql:'SELECT c.name\nFROM customers c\n{0} JOIN orders o\n  ON c.id = o.cust_id\n{1}',spec:v=>({type:JT[v[0]],lk:'c.id',rk:'o.cust_id',sel:['c.name'],where:[null,x=>x['o.id']==null,x=>x['o.id']!=null,x=>x['c.id']==null][v[1]]}),sol:[1,1],tip:'LEFT JOIN plus <code>WHERE right.key IS NULL</code> returns the rows with no match: an anti-join.'},
+ {t:'The vanishing NULLs',brief:'List every customer with their shipped orders. Customers without a shipped order still appear, with NULL.',L:CUS,R:ORDS,slots:[[['',"AND o.status = 'shipped'"],0],[['',"WHERE o.status = 'shipped'"],1]],sql:'SELECT c.name, o.id\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.cust_id {0}\n{1}',spec:v=>({type:'LEFT',lk:'c.id',rk:'o.cust_id',sel:['c.name','o.id'],on:v[0]?shipped:null,where:v[1]?shipped:null}),sol:[1,0],tip:'A WHERE filter on the right table throws away the NULL rows and turns a LEFT JOIN into an INNER JOIN. Put the condition in ON to keep them.'},
+ {t:'Count to zero',brief:'Count orders per customer. Dev has none, so Dev must show 0.',L:CUS,R:ORDS,slots:[[JT,0],[['COUNT(*)','COUNT(o.id)'],0]],sql:'SELECT c.name, {1} AS orders\nFROM customers c\n{0} JOIN orders o\n  ON c.id = o.cust_id\nGROUP BY c.name',spec:v=>({type:JT[v[0]],lk:'c.id',rk:'o.cust_id',group:'c.name',aggs:[['orders',v[1]?rs=>rs.filter(x=>x['o.id']!=null).length:rs=>rs.length]]}),sol:[1,1],tip:'<code>COUNT(*)</code> counts the NULL-filled row as 1. <code>COUNT(o.id)</code> counts only real orders.'},
+ {t:'Double-counted revenue',brief:'Finance says revenue is 265. This query reports more. Find out why and fix it.',L:OI,R:PRC,slots:[[['prices','(SELECT DISTINCT sku, price FROM prices)'],0]],sql:'SELECT SUM(o.qty * p.price) AS revenue\nFROM orders o\nJOIN {0} p\n  ON o.sku = p.sku',spec:v=>({type:'INNER',lk:'o.sku',rk:'p.sku',distinct:v[0]===1,aggs:[['revenue',rs=>sum(rs.map(x=>x['o.qty']*x['p.price']))]]}),sol:[1],tip:'Duplicate rows in a lookup multiply every match. Dedupe the lookup (DISTINCT or a key check) before joining.'},
+];
+
+/* ---------- Filter Context Detective: DAX ---------- */
+const SALES=[['East','Bath','Towel','Ava',120],['East','Bath','Mat','Ava',80],['East','Kitchen','Kettle','Bo',200],['East','Kitchen','Pan','Cy',150],['West','Bath','Towel','Bo',90],['West','Kitchen','Kettle','Dee',240],['West','Kitchen','Kettle','Ava',160],['West','Kitchen','Pan','Cy',110],['South','Bath','Mat','Eli',60],['South','Bath','Towel','Eli',70],['South','Kitchen','Kettle','Fin',130],['South','Kitchen','Pan','Dee',50]].map(([Region,Category,Product,Customer,Amount])=>({Region,Category,Product,Customer,Amount}));
+const rowsIn=c=>SALES.filter(r=>Object.entries(c).every(([k,v])=>!v||v.includes(r[k])));
+const TOT=c=>{const s=rowsIn(c);return s.length?sum(s.map(r=>r.Amount)):null};
+const AVG=c=>{const s=rowsIn(c);return s.length?sum(s.map(r=>r.Amount))/s.length:null};
+const DC=c=>{const s=rowsIn(c);return s.length?new Set(s.map(r=>r.Customer)).size:null};
+const ALL=(...k)=>c=>{c={...c};k.forEach(x=>delete c[x]);return c};
+const RF=()=>()=>({});
+const SET=(k,v)=>c=>({...c,[k]:[v]});
+const KEEP=(k,v)=>c=>({...c,[k]:c[k]?c[k].filter(x=>x===v):[v]});
+const VALS=k=>(c,o)=>({...c,[k]:[...new Set(rowsIn(o).map(r=>r[k]))]});
+const CALC=(m,...f)=>c=>m(f.reduce((x,g)=>g(x,c),c));
+const DIV=(a,b)=>c=>{const x=a(c),y=b(c);return x==null||!y?null:x/y};
+const per=(m,c,col)=>[...new Set(rowsIn(c).map(r=>r[col]))].map(v=>m({...c,[col]:[v]}));
+const cctx=L=>L.ask==='Total'?{...L.sl}:{...L.sl,[L.rows]:[L.ask]};
+const money=v=>{const x=Math.round(v*100)/100;return'$'+(Number.isInteger(x)?String(x):x.toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g,',')};
+const fmtV=(v,f)=>v==null?'(blank)':f==='%'?(v*100).toFixed(1)+'%':f==='$'?money(v):String(v);
+const DX=[
+ {t:'Slicer meets row',brief:'The Region slicer is set to East. What does the Kettle row show?',sl:{Region:['East']},rows:'Product',ask:'Kettle',name:'Total Sales',dax:'Total Sales = SUM(Sales[Amount])',m:TOT,fmt:'$',alt:[c=>TOT(ALL('Region')(c)),c=>TOT(ALL('Product')(c)),c=>TOT(SET('Region','West')(c))],why:'Each cell starts with every filter around it: the slicer (Region = East) and its own row (Product = Kettle). One sale matches: $200.',tip:'Every value comes from its filter context: slicers, rows, columns and visual filters combined.'},
+ {t:'The total row',brief:'Now the slicer says West. What does the total row show?',sl:{Region:['West']},rows:'Product',ask:'Total',name:'Total Sales',dax:'Total Sales = SUM(Sales[Amount])',m:TOT,fmt:'$',alt:[c=>TOT({}),c=>TOT({...c,Product:['Kettle']}),c=>TOT({Region:['East']})],why:'The total row has no Product filter, only the slicer, so it sums every West sale: $600.',tip:'A total row is evaluated with fewer filters. For SUM it happens to equal the rows added up; for other measures it won’t.'},
+ {t:'Share of region',brief:'Kettle’s share of the region’s sales, with the slicer on East.',sl:{Region:['East']},rows:'Product',ask:'Kettle',base:1,name:'% of Region',dax:'% of Region =\nDIVIDE(\n    [Total Sales],\n    CALCULATE([Total Sales], ALL(Sales[Product]))\n)',m:DIV(TOT,CALC(TOT,ALL('Product'))),fmt:'%',alt:[c=>TOT(c)/TOT({}),c=>TOT(ALL('Region')(c))/TOT({}),c=>TOT(c)/TOT(ALL('Region')(c))],why:'ALL(Sales[Product]) removes only the row filter. The East slicer stays, so the denominator is all East sales ($550): 200 / 550 = 36.4%.',tip:'ALL(column) removes the filter from that column only. Other filters, such as slicers, stay.'},
+ {t:'Ignore the slicer',brief:'Make the Kettle cell show Kettle sales for every region, whatever the slicer says.',sl:{Region:['East']},rows:'Product',ask:'Kettle',base:1,name:'Kettle Everywhere',tpl:'Kettle Everywhere =\nCALCULATE([Total Sales], {card})',mk:f=>CALC(TOT,...f),cards:[['ALL(Sales[Product])',[ALL('Product')]],['REMOVEFILTERS(Sales)',[RF()]],['ALL(Sales[Region])',[ALL('Region')]],['KEEPFILTERS(Sales[Region] = "West")',[KEEP('Region','West')]]],goal:2,fmt:'$',why:'ALL(Sales[Region]) drops the slicer’s filter but keeps the row’s (Product = Kettle): $730.',tip:'Remove only the filter you mean to. REMOVEFILTERS(Sales) also wipes the row filter and returns the grand total.'},
+ {t:'CALCULATE overrides',brief:'A measure that forces West, inside a report sliced to East.',sl:{Region:['East']},rows:'Product',ask:'Kettle',base:1,name:'West Sales',dax:'West Sales =\nCALCULATE([Total Sales], Sales[Region] = "West")',m:CALC(TOT,SET('Region','West')),fmt:'$',alt:[()=>null,TOT,c=>TOT(SET('Region','West')(ALL('Product')(c)))],why:'A filter argument in CALCULATE replaces the existing filter on the same column. Region = East becomes Region = West, so the cell shows West kettles: $400.',tip:'A boolean filter in CALCULATE replaces any existing filter on that column.'},
+ {t:'Keep the filters',brief:'Same idea, now wrapped in KEEPFILTERS.',sl:{Region:['East']},rows:'Product',ask:'Kettle',base:1,name:'West Only',dax:'West Only =\nCALCULATE(\n    [Total Sales],\n    KEEPFILTERS(Sales[Region] = "West")\n)',m:CALC(TOT,KEEP('Region','West')),fmt:'$',alt:[CALC(TOT,SET('Region','West')),TOT,()=>0],why:'KEEPFILTERS adds West on top of the East slicer instead of replacing it. No sale is in both East and West, so the cell is blank, not $0.',tip:'KEEPFILTERS intersects instead of replacing. An empty intersection gives blank, not zero.'},
+ {t:'Average trap',brief:'An average measure, sliced to West. What does the total row show?',sl:{Region:['West']},rows:'Product',ask:'Total',name:'Avg Sale',dax:'Avg Sale = AVERAGE(Sales[Amount])',m:AVG,fmt:'$',alt:[c=>sum(per(AVG,c,'Product')),c=>sum(per(AVG,c,'Product'))/per(AVG,c,'Product').length,()=>AVG({})],why:'The total row recalculates the average over all four West sales: 600 / 4 = $150. It is neither the sum nor the average of the rows above it.',tip:'Non-additive measures such as averages and ratios recalculate in the total row instead of adding up.'},
+ {t:'Customers counted once',brief:'How many distinct customers does the total row show?',sl:{},rows:'Region',ask:'Total',name:'Customers',dax:'Customers = DISTINCTCOUNT(Sales[Customer])',m:DC,fmt:'n',alt:[c=>sum(per(DC,c,'Region')),c=>rowsIn(c).length,c=>Math.max(...per(DC,c,'Region'))],why:'Some customers buy in more than one region. Per region they add up to 10, but the total row counts each customer once: 6.',tip:'DISTINCTCOUNT is non-additive: the rows don’t add up to the total.'},
+ {t:'Share of its category',brief:'Show Kettle’s share of its own category (Kitchen), not of all sales.',sl:{},rows:'Product',ask:'Kettle',base:1,name:'% of Category',tpl:'% of Category =\nDIVIDE(\n    [Total Sales],\n    CALCULATE([Total Sales], {card})\n)',mk:f=>DIV(TOT,CALC(TOT,...f)),cards:[['ALL(Sales[Product])',[ALL('Product')]],['ALL(Sales[Category])',[ALL('Category')]],['ALL(Sales[Product]), VALUES(Sales[Category])',[ALL('Product'),VALS('Category')]],['Sales[Category] = "Bath"',[SET('Category','Bath')]]],goal:2,fmt:'%',why:'VALUES(Sales[Category]) is read in the cell’s own context (Kettle, so Kitchen) before ALL removes the Product filter. The denominator becomes all Kitchen sales ($1,040): 730 / 1,040 = 70.2%.',tip:'VALUES() inside CALCULATE captures the current context before ALL removes it: the standard “share of parent” pattern.'},
+];
+
+/* ---------- Gradient Golf ---------- */
+const GG=[
+ {t:'First putt',brief:'Set the learning rate, then swing. The ball rolls downhill one step at a time. Sink it within 12 steps.',f:w=>(w-2)**2,d:w=>2*(w-2),w0:-3,n:12,x:[-4,6],lim:12,tol:.15,min:2,lr:[.01,1.2,.05],tip:'The learning rate sets the step size. Too small and you run out of steps; too large and you overshoot.'},
+ {t:'Steep green',brief:'This green is steep. A big learning rate makes every step overshoot further.',f:w=>4*(w-1)**2,d:w=>8*(w-1),w0:-2.5,n:12,x:[-3.5,4.5],lim:12,tol:.15,min:1,lr:[.01,.6,.4],tip:'The steeper the loss curves, the smaller the learning rate must be. Past a limit, training blows up.'},
+ {t:'Flat fairway',brief:'This fairway is almost flat, so the slope is tiny. Small steps won’t get there in time.',f:w=>.1*(w-3)**2,d:w=>.2*(w-3),w0:-4,n:12,x:[-5,7],lim:20,tol:.2,min:3,lr:[.05,3,.3],tip:'Gentle slopes need bigger steps. Scaling features changes the slope, which is one reason normalising data speeds up training.'},
+ {t:'Windy day',brief:'Wind makes every slope reading noisy. At a fixed learning rate the balls keep jittering; shrinking it each step lets them settle.',f:w=>(w-1)**2,d:w=>2*(w-1),w0:-3,n:30,x:[-4,5],lim:12,tol:.25,min:1,noise:1.5,seed:11,lr:[.05,.45,.3],decay:[.8,1,1],tip:'Noisy gradients, as in SGD with small batches, keep bouncing at a fixed rate. Learning-rate decay lets training settle.'},
+ {t:'Hidden valley',brief:'There’s a dip on the way. Plain gradient descent stops in it; momentum keeps the ball rolling.',f:w=>w**4/4-w*w+.4*w,d:w=>w**3-2*w+.4,w0:2.4,n:40,x:[-2.4,2.8],lim:6,tol:.2,min:-1.5052,loc:1.3009,lr:[.01,.2,.05],mom:[0,.95,0],tip:'Momentum adds up past steps, which helps roll through small dips (local minima).'},
+ {t:'The long plateau',brief:'A long, nearly flat stretch before the hole. Build up speed with momentum without flying past.',f:w=>Math.log(1+(w-1)**2),d:w=>2*(w-1)/(1+(w-1)**2),w0:10,n:20,x:[-2,11],lim:30,tol:.2,min:1,lr:[.05,1,.3],mom:[0,.95,0],tip:'On plateaus the gradients are tiny and momentum builds speed. Too much momentum overshoots, so tune both together.'},
+];
+function golf(L,p,seed){let w=L.w0,v=0;const r=rng(seed),path=[w];
+ for(let i=0;i<L.n;i++){let g=L.d(w);if(L.noise)g+=L.noise*gauss(r);v=(p.mom||0)*v-p.lr*Math.pow(p.decay??1,i)*g;w+=v;path.push(w);if(!isFinite(w)||Math.abs(w)>L.lim)return{path,res:'boom'}}
+ const res=Math.abs(w-L.min)<L.tol?'in':L.loc!=null&&Math.abs(w-L.loc)<.35?'trap':!L.noise&&Math.sign(w-L.min)===Math.sign(L.w0-L.min)?'short':'bounce';
+ return{path,res}}
+const golfAll=(L,p)=>(L.noise?[1,2,3]:[0]).map(s=>golf(L,p,(L.seed||0)+s));
+
+/* ---------- Draw the Boundary ---------- */
+const DB=[
+ {t:'Split the field',brief:'Orange dots live on one side. Paint their zone, then check it against hidden test points.',f:(x,y)=>x<.5,noise:0,n:60,tip:'A classifier is just a boundary: everything on one side gets one label.'},
+ {t:'On a slant',brief:'The border is on a slant, and a few dots are mislabeled.',f:(x,y)=>y>.25+.5*x,noise:.05,n:70,tip:'A few mislabeled points are normal. A simple boundary still wins on new data.'},
+ {t:'Bullseye',brief:'Orange sits in the middle this time.',f:(x,y)=>(x-.5)**2+(y-.5)**2<.09,noise:.04,n:80,tip:'Boundaries don’t have to be straight. Models such as kNN, trees and kernel methods draw curves.'},
+ {t:'Checkerboard',brief:'Two orange corners, two blue corners.',f:(x,y)=>(x<.5)!==(y<.5),noise:.03,n:80,tip:'An XOR pattern beats any single straight line: the classic reason for non-linear models.'},
+ {t:'Noisy neighbours',brief:'Lots of mislabeled dots. Painting around every stray one will hurt your test score.',f:(x,y)=>y<.5+.15*Math.sin(x*6.3),noise:.15,n:80,tip:'Train score up, test score down means overfitting. Simpler boundaries generalise better.'},
+ {t:'Rare fraud',brief:'Orange dots are fraud, about 1 in 10. Accuracy is misleading here, so this level scores balanced accuracy.',f:(x,y)=>(x-.72)**2+(y-.3)**2<.032,noise:.01,n:140,bal:1,tip:'With a rare class, accuracy rewards doing nothing. Use recall, precision or balanced accuracy.'},
+];
+const G=64;
+function bdPts(L,n,seed){const r=rng(seed);return Array.from({length:n},()=>{const x=r(),y=r();let c=L.f(x,y);if(r()<L.noise)c=!c;return{x,y,c}})}
+const bdScore=(L,pts,pred)=>{let tp=0,tn=0,p=0,q=0;pts.forEach(o=>{const h=!!pred(o.x,o.y);if(o.c){p++;tp+=h}else{q++;tn+=!h}});return L.bal?((p?tp/p:0)+(q?tn/q:0))/2:(tp+tn)/pts.length};
+const bdRef=L=>bdScore(L,bdPts(L,3000,99),L.f);
+const maskPred=m=>(x,y)=>!!m[Math.min(G-1,Math.floor(y*G))*G+Math.min(G-1,Math.floor(x*G))];
+
+/* ---------- Dirty Data Rush ---------- */
+const SKUS=[['KC-103',25],['BT-203',80],['LT-510',12],['WT-449',9.5],['MS-220',18]],STS=['NJ','CA','TX','NY','FL'];
+const pad=n=>String(n).padStart(2,'0');
+const RK={clean:'Clean',dup:'Duplicate',miss:'Missing',out:'Outlier',fmt:'Bad format'};
+const DR=[
+ {t:'Doubles and gaps',brief:'Rows from an order export scroll in. Spot duplicates and blanks.',k:['dup','miss'],n:12,s:9,tip:'Duplicates inflate counts and totals; blanks break sums and joins. Check both first.'},
+ {t:'Wild numbers',brief:'Now some numbers are wildly off.',k:['dup','miss','out'],n:14,s:8,tip:'Outliers are often typos or unit mistakes, like cents loaded as dollars. Investigate before you average.'},
+ {t:'Format police',brief:'Wrong formats join the mix.',k:['miss','out','fmt'],n:14,s:8,tip:'Bad dates, text in number columns and case differences quietly break lookups and type conversions.'},
+ {t:'Full shift',brief:'Every kind of problem at once.',k:['dup','miss','out','fmt'],n:16,s:7,tip:'Cleaning is triage: know the checks and run them in the same order every time.'},
+ {t:'Rush hour',brief:'Same checks, less time.',k:['dup','miss','out','fmt'],n:18,s:5.5,tip:'Speed comes from a routine: ids, then blanks, then numbers, then formats.'},
+ {t:'Night shift',brief:'The fastest shift.',k:['dup','miss','out','fmt'],n:20,s:4.5,tip:'In production these checks become automated validation rules that run on every load.'},
+];
+function rush(L,seed){
+ const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)],out=[];let id=5000+Math.floor(r()*400);
+ for(let i=0;i<L.n;i++){
+  let k=i<2?'clean':pick(['clean','clean',...L.k]);
+  const prev=out.slice(-3).filter(o=>o.k==='clean');
+  if(k==='dup'&&!prev.length)k='clean';
+  if(k==='dup'){const o=pick(prev),back=out.length-out.indexOf(o);out.push({row:{...o.row},k,why:`order ${o.row.order_id} is identical to the row ${back===1?'just above':back+' rows up'}.`});continue}
+  id+=1+Math.floor(r()*3);const[sku,p]=pick(SKUS);
+  const row={order_id:id,date:`2026-${pad(1+Math.floor(r()*12))}-${pad(1+Math.floor(r()*28))}`,sku,qty:1+Math.floor(r()*9),price:p,state:pick(STS)};let why='';
+  if(k==='miss'){const f=pick(['sku','qty','price','state']);row[f]='';why=`${f} is blank.`}
+  if(k==='out'){if(r()<.5){row.qty=300+Math.floor(r()*700);why=`qty ${row.qty} is far beyond a normal order (1 to 9).`}else{row.price=r2(p*100);why=`${sku} costs ${p}; ${row.price} is 100 times that.`}}
+  if(k==='fmt'){const v=Math.floor(r()*4);
+   if(v===0){row.date=`2026-${13+Math.floor(r()*3)}-${pad(1+Math.floor(r()*28))}`;why=`month ${row.date.slice(5,7)} doesn’t exist.`}
+   if(v===1){const[y,m,d]=row.date.split('-');row.date=`${d}/${m}/${y}`;why='the date is DD/MM/YYYY; every other row uses YYYY-MM-DD.'}
+   if(v===2){row.sku=sku.toLowerCase();why=`${row.sku} is lowercase, so it won’t match ${sku} in a lookup.`}
+   if(v===3){row.qty=['three','five','two'][Math.floor(r()*3)];why=`qty "${row.qty}" is text in a number column.`}}
+  out.push({row,k,why});
+ }
+ return out;
+}
+
+/* ---------- Eyeball It ---------- */
+const EY=[
+ {t:'Spot the trend',brief:'Five scatter plots with clear trends. Guess each correlation, from −1 to 1.',k:['r'],tip:'r measures how tightly points follow a straight line: ±1 is a perfect line, 0 is no linear trend.'},
+ {t:'Weak signals',brief:'Correlations near zero are harder to read.',k:['rw'],tip:'Weak correlations look like clouds. Below about 0.3 they are barely visible, even when real.'},
+ {t:'Find the middle',brief:'Guess the mean of each set of values.',k:['mean'],tip:'The mean is the balance point of the histogram.'},
+ {t:'Skewed orders',brief:'Order values are skewed: a few big orders stretch the tail. Guess the median.',k:['med'],tip:'In right-skewed data the mean sits above the median. Report the median as the typical order value.'},
+ {t:'One wild point',brief:'Each chart has one extreme point. Watch what it does to r.',k:['ro'],tip:'One extreme point can create or destroy a correlation. Always plot the data before trusting r.'},
+ {t:'Mixed bag',brief:'A bit of everything.',k:['r','rw','mean','med','ro'],tip:'Eyeballing builds intuition; confirm it with the actual numbers.'},
+];
+const corr=(x,y)=>{const n=x.length,mx=sum(x)/n,my=sum(y)/n;let a=0,b=0,c=0;for(let i=0;i<n;i++){a+=(x[i]-mx)*(y[i]-my);b+=(x[i]-mx)**2;c+=(y[i]-my)**2}return a/Math.sqrt(b*c)};
+function eyeRound(k,seed){const r=rng(seed);
+ if(k==='r'||k==='rw'||k==='ro'){const t=k==='r'?(.5+r()*.45)*(r()<.5?-1:1):k==='rw'?r()*.9-.45:r()*.3-.15,n=k==='ro'?30:60,x=[],y=[];
+  for(let i=0;i<n;i++){const a=gauss(r);x.push(a);y.push(t*a+Math.sqrt(1-t*t)*gauss(r))}
+  if(k==='ro'){const s=r()<.5?-1:1;x.push(5);y.push(5*s)}
+  return{k:'r',x,y,ans:r2(corr(x,y)),lo:-1,hi:1}}
+ if(k==='mean'){const mu=30+r()*40,sd=6+r()*10,v=Array.from({length:40},()=>Math.min(99,Math.max(1,mu+sd*gauss(r))));return{k,v,ans:r2(sum(v)/v.length),lo:0,hi:100}}
+ const v=Array.from({length:60},()=>Math.min(198,Math.exp(3.7+.6*gauss(r)))),s=[...v].sort((a,b)=>a-b);
+ return{k:'med',v,ans:r2((s[29]+s[30])/2),mean:r2(sum(v)/60),lo:0,hi:200}}
+const eyeScore=(q,g)=>Math.max(0,Math.round(100-(q.k==='r'?250*Math.abs(g-q.ans):400*Math.abs(g-q.ans)/(q.hi-q.lo))));
+
+const GAMES=[
+ {id:'pf',name:'Pipeline Factory',topic:'Python and pandas',L:PF,blurb:'Chain pandas steps to turn the raw table into the target table. Fewer steps and fewer runs earn more stars.'},
+ {id:'jl',name:'Join Lab',topic:'SQL joins',L:JL,blurb:'Change the blue parts of the query until the joined rows match the target. Lines show which rows the join matched.'},
+ {id:'dx',name:'Filter Context Detective',topic:'Power BI and DAX',L:DX,blurb:'Read the slicers, rows and measure, then predict what one cell of the report shows.'},
+ {id:'gg',name:'Gradient Golf',topic:'Machine learning',L:GG,blurb:'The course is a loss curve. Set the learning rate and momentum so gradient descent sinks the ball at the lowest point.'},
+ {id:'db',name:'Draw the Boundary',topic:'Classification and overfitting',L:DB,blurb:'Paint where one class lives. Hidden test points decide whether your boundary generalises.'},
+ {id:'dr',name:'Dirty Data Rush',topic:'Data cleaning',L:DR,blurb:'Call out duplicates, blanks, outliers and bad formats before the timer runs out.'},
+ {id:'ey',name:'Eyeball It',topic:'Statistics',L:EY,blurb:'Guess correlation, mean or median straight from the chart. Closer guesses score more.'},
+];
+/*LOGIC-END*/
+
+const $=s=>document.querySelector(s),app=$('#app'),hd=$('#top');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY='data-arcade-v1';
+let S={st:{}};try{S={st:{},...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let V={v:'hub'},timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const clearTimers=()=>{timers.forEach(clearTimeout);timers=[]};
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const total=()=>sum(Object.values(S.st));
+const MAX=sum(GAMES.map(g=>g.L.length*3));
+const RANKS=[[0,'Rookie'],[15,'Junior analyst'],[40,'Analyst'],[75,'Senior analyst'],[110,'Data lead'],[140,'Arcade legend']];
+const rank=()=>RANKS.filter(r=>total()>=r[0]).at(-1)[1];
+const gs=g=>sum(g.L.map((_,i)=>S.st[g.id+i]||0));
+const tbl=(t,nul='NaN',hl)=>`<div class=tw><table><thead><tr>${t.c.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.r.map((r,i)=>`<tr${hl&&hl(i)?' class=hl':''}>${r.map(v=>v==null?`<td class=nul>${nul}</td>`:`<td${typeof v==='number'?' class=n':''}>${esc(typeof v==='number'?r2(v):v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+/* cabinet art: one scene per game, drawn on the cabinet screen */
+const MONO='font-family="ui-monospace,Menlo,monospace"';
+const SC=[
+ `<rect x=40 y=96 width=80 height=7 rx=3.5 fill="#2546d8"/>${[46,80,114].map(x=>`<circle cx=${x} cy=99.5 r=2.4 fill="#fff"/>`).join('')}${[44,70,96].map((x,k)=>`<g transform="translate(${x} 78)"><rect width=20 height=17 rx=2 fill="#fff" stroke="#1a33a6" stroke-width=1.5 /><path d="M0 6h20M0 11.5h20M7 0v17" stroke="#1a33a6"/>${k===2?'<rect x=7.6 y=6.6 width=11.6 height=4.4 fill="#ff5a36"/>':''}</g>`).join('')}<text x=80 y=64 text-anchor=middle ${MONO} font-size=11 fill="#1a33a6">.groupby()</text>`,
+ `<g fill="#fff" stroke="#1a33a6" stroke-width=1.5><rect x=44 y=58 width=22 height=42 rx=2 /><rect x=94 y=58 width=22 height=42 rx=2 /></g><path d="M44 68.5h22M44 79h22M44 89.5h22M94 68.5h22M94 79h22M94 89.5h22" stroke="#1a33a6"/><path d="M66 74C80 74 80 84 94 84M66 84C80 84 80 63 94 63M66 95C80 95 80 95 94 95" fill="none" stroke="#ff5a36" stroke-width=2.2 /><text x=55 y=54 text-anchor=middle ${MONO} font-size=8 fill="#1a33a6">c</text><text x=105 y=54 text-anchor=middle ${MONO} font-size=8 fill="#1a33a6">o</text>`,
+ `<rect x=43 y=52 width=32 height=13 rx=3 fill="#fff" stroke="#2546d8" stroke-width=1.5 /><text x=59 y=61.5 text-anchor=middle ${MONO} font-size=8 fill="#2546d8">East</text><rect x=43 y=70 width=52 height=36 rx=2 fill="#fff" stroke="#1a33a6"/><path d="M43 79h52M43 88h52M43 97h52M64 70v36" stroke="#1a33a6"/><rect x=64.5 y=88.5 width=30 height=8 fill="#ffc83d"/><circle cx=102 cy=76 r=10 fill="#fff" fill-opacity=.55 stroke="#ff5a36" stroke-width=3 /><path d="M109 83l8 9" stroke="#ff5a36" stroke-width=4 stroke-linecap=round />`,
+ `<path d="M37 80Q60 112 82 104T123 68V115H37Z" fill="#3fae5a"/><path d="M37 80Q60 112 82 104T123 68" fill="none" stroke="#2f8a47" stroke-width=2 /><ellipse cx=81 cy=104 rx=5 ry=1.8 fill="#1d2333"/><line x1=81 y1=104 x2=81 y2=78 stroke="#1d2333" stroke-width=1.5 /><path d="M81 78l13 4-13 4z" fill="#ff5a36"/><circle cx=49 cy=89 r=4 fill="#fff" stroke="#1d2333"/><path d="M53 62h22" stroke="#2546d8" stroke-width=1.5 stroke-dasharray="3 3"/>`,
+ `<path d="M44 58Q72 50 77 70T61 106Q40 102 44 58Z" fill="#ff5a36" fill-opacity=.3 />${[[52,66],[60,78],[66,64],[54,92],[64,96],[70,84]].map(([x,y])=>`<circle cx=${x} cy=${y} r=3 fill="#e2461f"/>`).join('')}${[[86,62],[92,100],[100,70],[82,90],[110,96]].map(([x,y])=>`<rect x=${x-2.6} y=${y-2.6} width=5.2 height=5.2 fill="#2546d8"/>`).join('')}<g transform="rotate(32 104 76)"><rect x=99 y=52 width=10 height=40 rx=2 fill="#ffc83d" stroke="#1d2333" stroke-width=1 /><path d="M99 92l5 10 5-10z" fill="#f2d7a6" stroke="#1d2333" stroke-width=1 /><path d="M102.6 99l1.4 3 1.4-3z" fill="#1d2333"/></g>`,
+ `${[0,1,2].map(k=>`<rect x=${41+k*3} y=${56+k*15} width=58 height=11 rx=2 fill="${k===2?'#ffc83d':'#fff'}" stroke="#1a33a6"/><path d="M${52+k*3} ${56+k*15}v11M${67+k*3} ${56+k*15}v11" stroke="#1a33a6"/>`).join('')}<circle cx=108 cy=96 r=11 fill="#fff" stroke="#ff5a36" stroke-width=3 /><path d="M108 96V88M108 96l5 3" stroke="#1d2333" stroke-width=2 stroke-linecap=round /><rect x=105 y=80 width=6 height=4 rx=1 fill="#ff5a36"/>`,
+ `<path d="M44 56V106H120" fill="none" stroke="#1a33a6" stroke-width=1.5 />${[[50,99],[56,95],[60,90],[66,93],[70,85],[76,83],[80,77],[86,80],[90,72],[96,70]].map(([x,y])=>`<circle cx=${x} cy=${y} r=2.6 fill="#ff5a36"/>`).join('')}<path d="M94 62Q106 51 118 62Q106 73 94 62Z" fill="#fff" stroke="#1d2333" stroke-width=1.5 /><circle cx=106 cy=62 r=4.2 fill="#2546d8"/><circle cx=107.5 cy=60.5 r=1.2 fill="#fff"/>`,
+];
+const cab=(i,name)=>`<svg viewBox="0 0 160 212" role="img" aria-label="${esc(name)} arcade cabinet"><ellipse cx=84 cy=204 rx=68 ry=6 fill="#000" opacity=.16 /><path d="M26 16Q26 6 36 6H124Q134 6 134 16V200H26Z" fill="#2546d8"/><path d="M134 14Q142 16 144 24V200H134Z" fill="#1a33a6"/><rect x=26 y=6 width=108 height=26 rx=9 fill="#ffc83d"/>${[42,55,68].map(x=>`<circle cx=${x} cy=19 r=3.6 fill="#ff5a36"/>`).join('')}<rect x=84 y=15 width=40 height=8 rx=4 fill="#fff" opacity=.75 /><rect x=32 y=39 width=96 height=82 rx=9 fill="#0e1a4a"/><rect x=37 y=44 width=86 height=72 rx=6 fill="#eaf0ff"/>${SC[i]}<path d="M26 128H134L146 148H14Z" fill="#1a33a6"/><rect x=14 y=148 width=132 height=6 fill="#13287f"/><line x1=50 y1=139 x2=50 y2=127 stroke="#1d2333" stroke-width=3 /><circle cx=50 cy=125 r=6 fill="#ff5a36"/><ellipse cx=98 cy=139 rx=7 ry=3.5 fill="#ffc83d"/><ellipse cx=116 cy=139 rx=7 ry=3.5 fill="#fff"/><rect x=66 y=166 width=28 height=24 rx=3 fill="#1a33a6"/><rect x=78 y=171 width=4 height=12 rx=2 fill="#ffc83d"/></svg>`;
+
+function hdr(){const t=total();
+ hd.innerHTML=V.v==='hub'
+  ?`<div class=hero><div><h1>Data Arcade</h1><p>Seven games for SQL, Power BI, pandas, machine learning, data cleaning and statistics. No internet needed once it’s installed.</p></div><div class=me><b>★ ${t}</b><span>of ${MAX} stars</span><span class=rk>${rank()}</span></div></div>`
+  :`<div class=mini><button data-a=hub>◀ Arcade</button><span>${esc(GAMES[V.g].name)}</span><span class=tot>★ ${t} · ${rank()}</span></div>`}
+function hub(){
+ const note=self.claude?'Progress is saved in this browser on this device.':navigator.serviceWorker&&navigator.serviceWorker.controller?'Saved on this device: it plays with no internet. Progress stays on this device.':'To play offline on iPad: open this page in Safari, tap Share, then Add to Home Screen. After the first visit it runs with no internet.';
+ app.innerHTML=`<div class=cabs>${GAMES.map((g,i)=>`<button class=cab data-a=game data-g=${i}>${cab(i,g.name)}<b>${g.name}</b><small>${g.topic}</small><span class=gold>★ ${gs(g)} / ${g.L.length*3}</span></button>`).join('')}</div><p class=foot>${note}</p>`}
+function levels(){const g=GAMES[V.g];
+ app.innerHTML=`<div class=bar><h2>${g.name}</h2><span class=gold>★ ${gs(g)} / ${g.L.length*3}</span></div><p class=brief>${g.blurb}</p><div class=lvls>${g.L.map((l,i)=>{const s=S.st[g.id+i]||0,open=!i||S.st[g.id+(i-1)]>0||s>0;return`<button class=lv data-a=play data-i=${i} ${open?'':'disabled'}><small>Level ${i+1}</small><b>${l.t}</b><span class=gold>${open?stars(s):'Locked'}</span></button>`}).join('')}</div>`}
+function play(){const g=GAMES[V.g],L=g.L[V.i];
+ app.innerHTML=`<div class=bar><button data-a=game>◀ Levels</button><h2>${V.i+1}. ${L.t}</h2><span class=gold id=best>${stars(S.st[g.id+V.i]||0)}</span></div><p class=brief>${L.brief}</p><div id=stage></div><div id=res></div>`;
+ PLAY[g.id](L,$('#stage'))}
+function finish(n,msg){const g=GAMES[V.g],L=g.L[V.i],k=g.id+V.i;
+ if(n>(S.st[k]||0)){S.st[k]=n;save()}
+ hdr();$('#best').textContent=stars(S.st[k]||0);
+ const next=V.i+1<g.L.length;
+ $('#res').innerHTML=`<div class="res${n?' win':''}"><div class=big>${n?stars(n):'Not yet'}</div>${msg?`<p>${msg}</p>`:''}${n?`<p><b>Takeaway:</b> ${L.tip}</p>`:''}<div class=row><button data-a=retry>Play again</button>${n&&next?'<button class=pri data-a=next>Next level</button>':''}${n&&!next?'<button class=pri data-a=hub>Back to the arcade</button>':''}</div></div>`;
+ $('#res').scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'})}
+function render(){hdr();V.v==='hub'?hub():V.v==='game'?levels():play()}
+function go(v){clearTimers();V=v;render();scrollTo(0,0)}
+const PLAY={};
+
+/* 1. Pipeline Factory */
+PLAY.pf=(L,st)=>{let ids=[],tries=0,out='',msg='',cls='';const tgt=pfRun(L,L.sol);
+ const draw=()=>{st.innerHTML=`<div class=two>
+<div><div class=panel><h3>Your data: df</h3>${tbl(L.tb.df)}${Object.keys(L.tb).filter(k=>k!=='df').map(k=>`<h3>${k}</h3>${tbl(L.tb[k])}`).join('')}</div><div class=panel><h3>Target output</h3>${tbl(tgt)}</div></div>
+<div><div class=panel><h3>Steps: tap one to add it</h3><div class=pal>${L.ops.map((o,i)=>`<button class=blk data-k=add data-i=${i}>${esc(o.code)}</button>`).join('')}</div></div>
+<div class=panel><h3>Your pipeline</h3><div class=pipe><div>result = (df</div>${ids.map((i,k)=>`<div class=step><code>${esc(L.ops[i].code)}</code>${k?`<button data-k=up data-p=${k} aria-label="Move step up">↑</button>`:''}<button data-k=del data-p=${k} aria-label="Remove step">✕</button></div>`).join('')}<div>)</div></div>
+<div class=row><button class=pri data-k=run ${ids.length?'':'disabled'}>Run</button>${ids.length?'<button data-k=clr>Clear</button>':''}</div><p class="msg ${cls}">${esc(msg)}</p>${out?`<h3>Your output</h3>${out}`:''}</div></div></div>`};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,p=+b.dataset.p;
+  if(k==='add')ids.push(+b.dataset.i);
+  if(k==='del')ids.splice(p,1);
+  if(k==='up')[ids[p-1],ids[p]]=[ids[p],ids[p-1]];
+  if(k==='clr')ids=[];
+  if(k==='run'){tries++;try{const r=pfRun(L,ids);out=tbl(r);if(sameT(r,tgt)){msg='Match!';cls='ok';draw();const long=ids.length>L.par;return finish(Math.min(tries===1?3:tries===2?2:1,long?2:3),long?`Solved in ${ids.length} steps; ${L.par} is enough.`:'')}msg=diffMsg(r,tgt);cls='no'}catch(err){out='';msg=err.message;cls='no'}}
+  else{msg='';out=''}
+  draw()};
+ draw()};
+
+/* 2. Join Lab */
+function joinSvg(A,B,pairs,ran){
+ const cw=t=>t.cols.map((c,j)=>Math.max(c.length,...t.rows.map(r=>String(r[j]??'NULL').length))*8.6+18);
+ const wa=cw(A),wb=cw(B),W1=sum(wa),W2=sum(wb),gap=90,h=32,top=34,H=top+h*(Math.max(A.rows.length,B.rows.length)+1)+6;
+ const tab=(t,ws,x0,side)=>{const miss=new Set(ran?t.rows.map((_,i)=>i).filter(i=>!pairs.some(p=>p[side]===i)):[]);let s=`<text x=${x0} y=20 class=tn>${esc(t.name)}</text>`,x=x0;
+  t.cols.forEach((c,j)=>{s+=`<text x=${x+8} y=${top+21} class=th>${esc(c)}</text>`;x+=ws[j]});
+  t.rows.forEach((r,i)=>{const y=top+h*(i+1);s+=`<rect x=${x0+1} y=${y} width=${sum(ws)-2} height=${h-4} rx=6 ${miss.has(i)?'class="miss"':''} />`;x=x0;r.forEach((v,j)=>{s+=`<text x=${x+8} y=${y+19}>${esc(v??'NULL')}</text>`;x+=ws[j]})});return s};
+ const yc=i=>top+h*(i+1)+(h-4)/2;
+ return`<svg class=jsvg viewBox="0 0 ${W1+gap+W2} ${H}" style="max-width:${(W1+gap+W2)*1.25}px" role=img aria-label="Two tables with lines between matched rows">${tab(A,wa,0,0)}${tab(B,wb,W1+gap,1)}${pairs.map(([i,j])=>`<path d="M${W1} ${yc(i)}C${W1+gap/2} ${yc(i)} ${W1+gap/2} ${yc(j)} ${W1+gap} ${yc(j)}"/>`).join('')}</svg>`}
+PLAY.jl=(L,st)=>{const v=L.slots.map(s=>s[1]);let tries=0,last=null,msg='',cls='';const tgt=jRun(L.L,L.R,L.spec(L.sol));
+ const view=t=>({name:`${t.n} ${t.a}`,cols:t.c,rows:t.r});
+ const draw=()=>{const parts=L.sql.split(/\{(\d)\}/),B=last?{name:`${L.R.n} ${L.R.a}`,cols:L.R.c,rows:last.rr.map(o=>L.R.c.map(c=>o[L.R.a+'.'+c]))}:view(L.R);
+  st.innerHTML=`<div class=two><div class=panel><h3>${last?'Lines show the rows ON matched. Dashed rows matched nothing.':'Tables'}</h3>${joinSvg(view(L.L),B,last?last.pairs:[],!!last)}</div><div class=panel><h3>Target result</h3>${tbl(tgt,'NULL')}</div></div>
+<div class=two><div class=panel><h3>Query: tap a blue part to change it</h3><pre>${parts.map((p,k)=>k%2?`<button class=slot data-k=slot data-s=${p}>${esc(L.slots[p][0][v[p]]||'(nothing)')}</button>`:esc(p)).join('')}</pre><div class=row><button class=pri data-k=run>Run query</button></div><p class="msg ${cls}">${esc(msg)}</p></div>
+${last?`<div class=panel><h3>Your result: ${last.r.length} row${last.r.length===1?'':'s'}</h3>${tbl(last,'NULL')}</div>`:''}</div>`};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;
+  if(b.dataset.k==='slot'){const s=+b.dataset.s;v[s]=(v[s]+1)%L.slots[s][0].length;last=null;msg=''}
+  if(b.dataset.k==='run'){tries++;last=jRun(L.L,L.R,L.spec(v));if(sameT(last,tgt,1)){msg='Match!';cls='ok';draw();return finish(tries===1?3:tries===2?2:1)}msg=diffMsg(last,tgt);cls='no'}
+  draw()};
+ draw()};
+
+/* 3. Filter Context Detective */
+PLAY.dx=(L,st)=>{const c0=cctx(L),card=!!L.cards,F=v=>fmtV(v,L.fmt),ans=card?L.mk(L.cards[L.goal][1])(c0):L.m(c0),A=F(ans);
+ const opts=card?[]:shuffle([...new Set([ans,...L.alt.map(f=>f(c0))].map(F))].slice(0,4),rng(hashStr(L.t)));
+ const rv=[...new Set(rowsIn(L.sl).map(r=>r[L.rows]))].sort(cmp),raw={c:['Region','Category','Product','Customer','Amount'],r:SALES.map(r=>[r.Region,r.Category,r.Product,r.Customer,r.Amount])};
+ let tries=0,done=false,bad=new Set(),pick=null,got='';
+ const draw=()=>{const sl=Object.entries(L.sl),show=done||bad.size>1;
+  const body=[...rv,'Total'].map(x=>{const c=x==='Total'?{...L.sl}:{...L.sl,[L.rows]:[x]},me=x===L.ask,val=me?(done?A:card&&pick!=null?got:'?'):card?'·':F(L.m(c));
+   return`<tr class="${x==='Total'?'tot':''}${me?' ask':''}"><td>${x}</td>${L.base?`<td class=n>${fmtV(TOT(c),'$')}</td>`:''}<td class=n>${esc(val)}</td></tr>`}).join('');
+  const code=card?L.tpl.replace('{card}',pick!=null?L.cards[pick][0]:'▢'):L.dax;
+  st.innerHTML=`<div class=two><div class=panel><h3>Report page</h3><div class=rep><div class=slc>${sl.length?sl.map(([k,v])=>`<span>${k}: ${v.join(', ')}</span>`).join(''):'<span>No slicer selected</span>'}</div><div class=tw><table class=mx><thead><tr><th>${L.rows}</th>${L.base?'<th>Total Sales</th>':''}<th>${esc(L.name)}</th></tr></thead><tbody>${body}</tbody></table></div></div><h3>Measure</h3><pre>${esc(code)}</pre></div>
+<div class=panel><h3>${card?`Make the highlighted cell show ${A}. Pick the filter argument:`:'What does the highlighted cell show?'}</h3>${card?`<div class=pal>${L.cards.map((c,i)=>`<button class="card${bad.has(i)?' no':''}${done&&i===L.goal?' ok':''}" data-k=pick data-i=${i} ${done||bad.has(i)?'disabled':''}>${esc(c[0])}</button>`).join('')}</div>`:`<div class=opts>${opts.map((o,i)=>`<button class="opt${bad.has(i)?' no':''}${done&&o===A?' ok':''}" data-k=pick data-i=${i} ${done||bad.has(i)?'disabled':''}>${esc(o)}</button>`).join('')}</div>`}
+<p class="msg ${done?'ok':bad.size?'no':''}">${done?'Correct.':card&&got?`That card gives ${esc(got)}.`:bad.size?'Not that one. Check which filters reach the cell.':''}</p>
+<h3>Sales table${show?': highlighted rows match the cell’s starting filters':''}</h3>${tbl(raw,'',i=>show&&rowsIn(c0).includes(SALES[i]))}</div></div>`};
+ st.onclick=e=>{const b=e.target.closest('[data-k=pick]');if(!b||done)return;const i=+b.dataset.i;tries++;
+  if(card){pick=i;got=F(L.mk(L.cards[i][1])(c0));i===L.goal?done=true:bad.add(i)}
+  else opts[i]===A?done=true:bad.add(i);
+  draw();if(done)finish(tries===1?3:tries===2?2:1,L.why)};
+ draw()};
+
+/* 4. Gradient Golf */
+const GMSG={boom:'The ball flew off the course: with this learning rate each step overshoots further than the last.',short:'Out of steps before the hole: the learning rate is too small for this slope.',trap:'Stuck in the dip: a local minimum. Momentum can carry the ball over the bump.',bounce:'Still bouncing around the hole when the steps ran out. Lower the learning rate, or let it decay.'};
+PLAY.gg=(L,st)=>{const p={lr:L.lr[2],mom:L.mom?L.mom[2]:0,decay:L.decay?L.decay[2]:1};let tries=0;
+ const[a,b]=L.x,xs=Array.from({length:161},(_,i)=>a+(b-a)*i/160),ys=xs.map(L.f),lo=Math.min(...ys),hi=Math.max(...ys);
+ const X=w=>30+(w-a)/(b-a)*580,Y=v=>290-(v-lo)/(hi-lo)*230;
+ const bx=w=>isFinite(w)?Math.max(-30,Math.min(670,X(w))):(w>0?670:-30),by=w=>{const y=Y(L.f(w))-10;return isFinite(y)?Math.max(-30,Math.min(330,y)):-30};
+ const hx=X(L.min),hy=Y(L.f(L.min)),balls=L.noise?[0,1,2]:[0],f0=L.f(L.w0);
+ const sl=(k,r,t,s)=>`<label class=sl for=s-${k}><span>${t}: <b id=v-${k}>${p[k]}</b></span><input type=range id=s-${k} data-p=${k} min=${r[0]} max=${r[1]} step=${s} value=${r[2]}></label>`;
+ st.innerHTML=`<div class=two><div class=panel><svg class=cv viewBox="0 0 640 320" role=img aria-label="Loss curve drawn as a golf course"><rect width=640 height=320 class=sky /><path class=turf d="M${xs.map((w,i)=>X(w).toFixed(1)+' '+Y(ys[i]).toFixed(1)).join('L')}L610 320L30 320Z"/><ellipse cx=${hx} cy=${hy} rx=12 ry=4 fill="#1d2333"/><line x1=${hx} y1=${hy} x2=${hx} y2=${hy-54} stroke="#1d2333" stroke-width=3 /><path d="M${hx} ${hy-54}l28 8-28 9z" fill="#ff5a36"/><text x=${X(L.w0)} y=${Math.min(312,Y(f0)+30)} text-anchor=middle class=lbl>tee</text>${L.loc!=null?`<text x=${X(L.loc)} y=${Y(L.f(L.loc))+30} text-anchor=middle class=lbl>dip</text>`:''}<g id=trail></g>${balls.map(i=>`<circle id=ball${i} class=ball r=9 cx=${bx(L.w0)} cy=${by(L.w0)} />`).join('')}</svg>
+<svg id=lc class=cv viewBox="0 0 640 130" role=img aria-label="Loss after each step"><text x=30 y=18 class=lbl>Loss after each step appears here</text></svg></div>
+<div class=panel>${sl('lr',L.lr,'Learning rate',.01)}${L.mom?sl('mom',L.mom,'Momentum',.05):''}${L.decay?sl('decay',L.decay,'Learning-rate decay per step',.01):''}
+<p class=small>${L.n} steps per swing.${L.noise?' Gusts make every slope reading noisy. Three balls: all three must finish in the hole.':''}</p>
+<p class=small>Each step: <code>${L.mom?'v = momentum × v − lr × slope;  w = w + v':L.decay?'w = w − lr × decay^step × slope':'w = w − lr × slope'}</code></p>
+<div class=row><button class=pri data-k=go id=go>Swing</button></div><p class=msg id=gm></p></div></div>`;
+ st.oninput=e=>{const k=e.target.dataset.p;if(k){p[k]=+e.target.value;$('#v-'+k).textContent=p[k]}};
+ st.onclick=e=>{if(!e.target.closest('[data-k=go]'))return;tries++;const runs=golfAll(L,{...p}),go=$('#go'),gm=$('#gm');go.disabled=true;gm.textContent='';gm.className='msg';$('#trail').innerHTML='';
+  const len=Math.max(...runs.map(r=>r.path.length));let k=0;
+  const ly=w=>{const y=116-(L.f(w)-lo)/(f0-lo)*96;return isFinite(y)?Math.max(4,Math.min(116,y)):4};
+  const tick=()=>{let tr='';runs.forEach((r,i)=>{const w=r.path[Math.min(k,r.path.length-1)],c=$('#ball'+i);c.setAttribute('cx',bx(w));c.setAttribute('cy',by(w));r.path.slice(0,Math.min(k,r.path.length-1)).forEach(u=>{if(isFinite(u)&&Math.abs(u)<=L.lim)tr+=`<circle class=trail r=3 cx=${bx(u)} cy=${by(u)+6} />`})});$('#trail').innerHTML=tr;
+   $('#lc').innerHTML=`<text x=30 y=18 class=lbl>Loss after each step</text><line x1=30 y1=118 x2=610 y2=118 class=ax />${runs.map(r=>`<polyline class=lp points="${r.path.slice(0,k+1).map((w,t)=>`${(30+t/L.n*580).toFixed(1)},${ly(w).toFixed(1)}`).join(' ')}"/>`).join('')}`};
+  const end=()=>{go.disabled=false;const bad=runs.find(r=>r.res!=='in');if(!bad){gm.textContent=`In the hole${runs.length>1?', all three':''}!`;gm.className='msg ok';finish(tries===1?3:tries<=3?2:1)}else{gm.textContent=GMSG[bad.res];gm.className='msg no'}};
+  if(reduced){k=len-1;tick();return end()}
+  const step=()=>{tick();if(k>=len-1)return end();k++;later(step,110)};step()};
+};
+
+/* 5. Draw the Boundary */
+PLAY.db=(L,st)=>{const ref=bdRef(L),th=[ref-.12,ref-.06,ref-.025],train=bdPts(L,L.n,31+V.i),pct=x=>Math.round(x*100)+'%',met=L.bal?'balanced accuracy':'accuracy';
+ const mask=new Uint8Array(G*G);let test=null,tries=0,erase=false,big=true,last=null,down=false,raf=0;
+ st.innerHTML=`<div class=two><div class=panel><canvas id=cv width=640 height=640 aria-label="Painting canvas with training dots"></canvas></div>
+<div class=panel><p>Paint where the <b class=ca>orange dots</b> belong. Unpainted space counts as <b class=cb>blue</b>.</p>
+<div class=row><button data-k=paint id=bp aria-pressed=true>Brush</button><button data-k=erase id=be aria-pressed=false>Eraser</button><button data-k=size>Brush: large</button><button data-k=clear>Clear</button></div>
+<p id=trs class=msg></p><div class=row><button class=pri data-k=check>Check on hidden test points</button></div><p id=bm class=msg></p>
+<p class=small>Stars go by ${met} on 300 test points you can’t see yet: ${pct(th[0])} for one star, ${pct(th[1])} for two, ${pct(th[2])} for three. After a check, the dotted line shows the true boundary and crosses mark test points you got wrong.</p></div></div>`;
+ const cv=$('#cv'),ctx=cv.getContext('2d'),s=640/G;
+ const trs=()=>{$('#trs').textContent=`Training ${met}: ${pct(bdScore(L,train,maskPred(mask)))}`};
+ const draw=()=>{const cs=q=>getComputedStyle(st.querySelector(q)).color,A=cs('.ca'),B=cs('.cb'),ink=getComputedStyle(document.body).color,bg=getComputedStyle(document.body).backgroundColor;
+  ctx.fillStyle=bg;ctx.fillRect(0,0,640,640);ctx.globalAlpha=.3;ctx.fillStyle=A;
+  for(let i=0;i<G*G;i++)if(mask[i])ctx.fillRect((i%G)*s,Math.floor(i/G)*s,s+.5,s+.5);
+  ctx.globalAlpha=1;
+  if(test){ctx.fillStyle=ink;for(let j=0;j<G;j++)for(let i=0;i<G;i++){const c=L.f((i+.5)/G,(j+.5)/G);if(i<G-1&&c!==L.f((i+1.5)/G,(j+.5)/G)||j<G-1&&c!==L.f((i+.5)/G,(j+1.5)/G))ctx.fillRect((i+1)*s-2,(j+1)*s-2,4,4)}}
+  const pt=(o,r,hollow)=>{const x=o.x*640,y=o.y*640;ctx.beginPath();o.c?ctx.arc(x,y,r,0,7):ctx.rect(x-r,y-r,2*r,2*r);ctx.fillStyle=o.c?A:B;ctx.strokeStyle=hollow?ctx.fillStyle:bg;ctx.lineWidth=hollow?2.5:2;if(!hollow)ctx.fill();ctx.stroke()};
+  train.forEach(o=>pt(o,7));
+  if(test){const pr=maskPred(mask);ctx.strokeStyle=ink;test.forEach(o=>{pt(o,4.5,1);if(pr(o.x,o.y)!==o.c){const x=o.x*640,y=o.y*640;ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-5,y-5);ctx.lineTo(x+5,y+5);ctx.moveTo(x+5,y-5);ctx.lineTo(x-5,y+5);ctx.stroke()}})}};
+ const req=()=>raf||(raf=requestAnimationFrame(()=>{raf=0;draw()}));
+ const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+ const dab=([x,y])=>{const R=big?4:2,cx=x*G,cy=y*G;for(let j=Math.floor(cy-R);j<=cy+R;j++)for(let i=Math.floor(cx-R);i<=cx+R;i++)if(i>=0&&j>=0&&i<G&&j<G&&(i+.5-cx)**2+(j+.5-cy)**2<=R*R)mask[j*G+i]=erase?0:1};
+ const stroke=q=>{if(last){const n=Math.ceil(Math.hypot(q[0]-last[0],q[1]-last[1])*G);for(let t=1;t<=n;t++)dab([last[0]+(q[0]-last[0])*t/n,last[1]+(q[1]-last[1])*t/n])}dab(q);last=q};
+ cv.onpointerdown=e=>{down=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}test=null;last=null;stroke(at(e));req()};
+ cv.onpointermove=e=>{if(!down)return;const ev=e.getCoalescedEvents?.();(ev&&ev.length?ev:[e]).forEach(x=>stroke(at(x)));req()};
+ cv.onpointerup=cv.onpointercancel=()=>{if(!down)return;down=false;last=null;trs()};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k==='paint'||k==='erase'){erase=k==='erase';$('#bp').setAttribute('aria-pressed',!erase);$('#be').setAttribute('aria-pressed',erase)}
+  if(k==='size'){big=!big;b.textContent='Brush: '+(big?'large':'small')}
+  if(k==='clear'){mask.fill(0);test=null;trs()}
+  if(k==='check'){tries++;test=bdPts(L,300,1000+tries*7919+V.i);const pr=maskPred(mask),sc=bdScore(L,test,pr),tr=bdScore(L,train,pr),n=sc>=th[2]?3:sc>=th[1]?2:sc>=th[0]?1:0;
+   let m=`Test ${met}: ${pct(sc)}, training ${pct(tr)}.`;
+   if(tr-sc>.1)m+=' That gap means your shape is following noise in the training dots.';
+   if(L.bal)m+=` Painting nothing would score ${pct(bdScore({...L,bal:0},test,()=>false))} plain accuracy while catching no fraud at all.`;
+   const bm=$('#bm');bm.textContent=n?'':m+' Repaint and check again.';bm.className='msg'+(n?'':' no');if(n)finish(n,m)}
+  draw()};
+ trs();draw()};
+
+/* 6. Dirty Data Rush */
+PLAY.dr=(L,st)=>{const rows=rush(L,Date.now()%1e6),cats=['clean',...L.k],head=['order_id','date','sku','qty','price','state'],price=SKUS.map(([s,p])=>`${s} $${p}`).join(' · ');let i=0,hits=0,busy=false;
+ const show=(r,c)=>`<tr${c?' class=cur':''}>${head.map(h=>`<td>${esc(r[h])}</td>`).join('')}</tr>`;
+ const turn=()=>{if(i>=rows.length)return done();busy=false;
+  st.innerHTML=`<div class=panel><div class=row style="margin:0;justify-content:space-between"><b>Row ${i+1} of ${rows.length}</b><span class=small>Right so far: ${hits}</span></div><div class=timer><i style="animation-duration:${L.s}s"></i></div>
+<div class=tw><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(Math.max(0,i-3),i).map(o=>show(o.row)).join('')}${show(rows[i].row,1)}</tbody></table></div>
+<p class=small>Normal qty 1 to 9 · ${price}</p><div class=cats>${cats.map(c=>`<button data-k=ans data-c=${c}>${RK[c]}</button>`).join('')}</div><p id=fb class=msg></p></div>`;
+  later(()=>answer(null),L.s*1000)};
+ const answer=c=>{if(busy)return;busy=true;clearTimers();const cur=rows[i],fb=$('#fb'),bar=st.querySelector('.timer i');if(bar)bar.style.animationPlayState='paused';
+  if(c===cur.k){hits++;fb.textContent='✓ '+RK[c];fb.className='msg ok';i++;later(turn,reduced?150:400)}
+  else{fb.innerHTML=`${c?'✗ Not '+RK[c]+'.':'Time’s up.'} It was <b>${RK[cur.k]}</b>: ${esc(cur.why||'every field looks normal.')}`;fb.className='msg no';st.querySelector('.cats').innerHTML='<button class=pri data-k=next>Next row</button>'}};
+ const done=()=>{const acc=hits/rows.length,n=acc>=.95?3:acc>=.85?2:acc>=.7?1:0;st.innerHTML=`<div class=panel><p class=msg>${hits} of ${rows.length} right (${Math.round(acc*100)}%).</p></div>`;finish(n,n?'':'You need 70% to clear this level.')};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='start')turn();if(k==='ans')answer(b.dataset.c);if(k==='next'){i++;turn()}};
+ st.innerHTML=`<div class=panel><p>${L.n} rows are coming, ${L.s} seconds each. Label each one: ${cats.map(c=>`<b>${RK[c]}</b>`).join(', ')}. A bad row has exactly one problem, and a duplicate repeats one of the last three rows.</p><p class=small>Normal orders: qty 1 to 9. Prices: ${price}. Dates: YYYY-MM-DD. States: two-letter codes.</p><div class=row><button class=pri data-k=start>Start the shift</button></div></div>`};
+
+/* 7. Eyeball It */
+PLAY.ey=(L,st)=>{const R=5,seed=Date.now()%1e6,rs=Array.from({length:R},(_,j)=>eyeRound(L.k[Math.floor(rng(seed+j)()*L.k.length)],seed*7+j));
+ let j=0,pts=[],g=null,shown=false,sx=null;
+ const chart=q=>{if(q.k==='r'){const pad=(a)=>{const lo=Math.min(...a),hi=Math.max(...a),d=(hi-lo)*.08;return[lo-d,hi+d]},[x0,x1]=pad(q.x),[y0,y1]=pad(q.y),X=v=>50+(v-x0)/(x1-x0)*570,Y=v=>340-(v-y0)/(y1-y0)*320;
+   let s=`<line x1=50 y1=345 x2=625 y2=345 class=ax /><line x1=45 y1=15 x2=45 y2=345 class=ax />${q.x.map((v,i)=>`<circle class=dot r=6 cx=${X(v).toFixed(1)} cy=${Y(q.y[i]).toFixed(1)} />`).join('')}`;
+   if(shown){const n=q.x.length,mx=sum(q.x)/n,my=sum(q.y)/n,b=sum(q.x.map((v,i)=>(v-mx)*(q.y[i]-my)))/sum(q.x.map(v=>(v-mx)**2));s+=`<line class=fit x1=${X(x0)} y1=${Y(my+b*(x0-mx))} x2=${X(x1)} y2=${Y(my+b*(x1-mx))} /><text x=60 y=36 class=lbl>r = ${q.ans}</text>`}
+   return s}
+  const X=v=>45+(v-q.lo)/(q.hi-q.lo)*570;sx=X;const nb=25,w=(q.hi-q.lo)/nb,cnt=Array(nb).fill(0);q.v.forEach(v=>cnt[Math.min(nb-1,Math.floor((v-q.lo)/w))]++);const mx=Math.max(...cnt);
+  const ticks=Array.from({length:6},(_,i)=>q.lo+(q.hi-q.lo)*i/5);
+  let s=`${cnt.map((c,i)=>c?`<rect class=hb x=${(X(q.lo+i*w)+1).toFixed(1)} y=${(320-c/mx*270).toFixed(1)} width=${(570/nb-2).toFixed(1)} height=${(c/mx*270).toFixed(1)} />`:'').join('')}<line x1=45 y1=320 x2=615 y2=320 class=ax />${ticks.map(t=>`<text x=${X(t)} y=345 text-anchor=middle class=lbl>${Math.round(t)}</text>`).join('')}<line id=gmk class=gm x1=${X(g)} y1=24 x2=${X(g)} y2=320 /><text id=gml x=${X(g)} y=18 text-anchor=middle class=lbl>you</text>`;
+  if(shown){s+=`<line class=tm x1=${X(q.ans)} y1=40 x2=${X(q.ans)} y2=320 /><text x=${X(q.ans)} y=372 text-anchor=middle class=lbl>${q.k==='med'?'median':'mean'} ${q.ans}</text>`;if(q.k==='med')s+=`<line class=fit x1=${X(q.mean)} y1=60 x2=${X(q.mean)} y2=320 /><text x=${X(q.mean)+6} y=72 class=lbl>mean ${q.mean}</text>`}
+  return s};
+ const draw=()=>{const q=rs[j];if(g==null)g=q.k==='r'?0:Math.round((q.lo+q.hi)/2);
+  st.innerHTML=`<div class=two><div class=panel><svg class=cv viewBox="0 0 640 380" role=img aria-label="Chart to read">${chart(q)}</svg></div>
+<div class=panel><p><b>Chart ${j+1} of ${R}.</b> ${q.k==='r'?'Guess the correlation r.':q.k==='mean'?'Guess the mean of these values.':'Guess the median order value.'}</p>
+<label class=sl for=eg><span>Your guess: <b id=gv>${q.k==='r'?g.toFixed(2):g}</b></span><input type=range id=eg min=${q.lo} max=${q.hi} step=${q.k==='r'?.01:(q.hi-q.lo)/200} value=${g} ${shown?'disabled':''}></label>
+<div class=row>${shown?`<button class=pri data-k=nx>${j+1<R?'Next chart':'See my score'}</button>`:'<button class=pri data-k=lock>Lock in my guess</button>'}</div>
+<p class="msg ${shown?(pts[j]>=60?'ok':'no'):''}">${shown?`Answer ${q.ans}. +${pts[j]} points.`:''}</p><p class=small>Points so far: ${sum(pts)} of ${R*100}</p></div></div>`};
+ st.oninput=e=>{if(e.target.id!=='eg')return;g=+e.target.value;const q=rs[j];$('#gv').textContent=q.k==='r'?g.toFixed(2):r2(g);if(q.k!=='r'&&sx){$('#gmk').setAttribute('x1',sx(g));$('#gmk').setAttribute('x2',sx(g));$('#gml').setAttribute('x',sx(g))}};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;
+  if(b.dataset.k==='lock'){pts[j]=eyeScore(rs[j],g);shown=true;draw()}
+  if(b.dataset.k==='nx'){j++;g=null;shown=false;if(j<R)return draw();const avg=sum(pts)/R;st.innerHTML=`<div class=panel><p class=msg>${sum(pts)} of ${R*100} points.</p></div>`;finish(avg>=85?3:avg>=72?2:avg>=60?1:0,`Average ${Math.round(avg)} points per chart. One star needs 60, three need 85.`)}};
+ draw()};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+ if(a==='hub')go({v:'hub'});
+ if(a==='game')go({v:'game',g:b.dataset.g!=null?+b.dataset.g:V.g});
+ if(a==='play')go({v:'play',g:V.g,i:+b.dataset.i});
+ if(a==='retry')go({...V});
+ if(a==='next')go({v:'play',g:V.g,i:V.i+1})});
+if(!self.claude&&'serviceWorker' in navigator&&self.isSecureContext)try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+self.claude?.hot?.snapshot?.(()=>({v:V.v,g:V.g,i:V.i}));
+const start=d=>{if(d&&(d.v==='hub'||d.v==='game'&&GAMES[d.g]||d.v==='play'&&GAMES[d.g]?.L[d.i]))V={v:d.v,g:d.g,i:d.i};render()};
+self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
